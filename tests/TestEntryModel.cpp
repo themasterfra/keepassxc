@@ -78,6 +78,11 @@ void TestEntryModel::test()
     QCOMPARE(model->data(index1).toString(), entry1->title());
     QCOMPARE(model->data(index2).toString(), entry2->title());
 
+    entry1->setTags("tag1, tag2");
+    QCOMPARE(model->headerData(EntryModel::Tags, Qt::Horizontal, Qt::DisplayRole).toString(), QString("Tags"));
+    QCOMPARE(model->data(model->index(0, EntryModel::Tags)).toString(), QString("tag1, tag2"));
+    QCOMPARE(model->data(model->index(1, EntryModel::Tags)).toString(), QString());
+
     QSignalSpy spyAboutToAdd(model, SIGNAL(rowsAboutToBeInserted(QModelIndex, int, int)));
     QSignalSpy spyAdded(model, SIGNAL(rowsInserted(QModelIndex, int, int)));
     QSignalSpy spyAboutToRemove(model, SIGNAL(rowsAboutToBeRemoved(QModelIndex, int, int)));

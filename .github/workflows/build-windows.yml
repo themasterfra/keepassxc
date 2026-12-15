@@ -1,0 +1,63 @@
+name: Build Windows
+
+on:
+  push:
+    branches:
+      - develop
+      - 'feat/**'
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Install Qt6
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          host: 'windows'
+          target: 'desktop'
+          arch: 'win64_msvc2022_64'
+          modules: 'qtimageformats qtsvg'
+
+      - name: Configure CMake with vcpkg
+        shell: pwsh
+        run: |
+          cmake -B build -G Ninja `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" `
+            -DVCPKG_TARGET_TRIPLET=x64-windows `
+            -DKPXC_FEATURE_DOCS=OFF `
+            -DWITH_TESTS=ON
+
+      - name: Build KeePassXC
+        shell: pwsh
+        run: cmake --build build --parallel
+
+      - name: Run EntryModel test
+        shell: pwsh
+        run: ctest --test-dir build -R testentrymodel --output-on-failure
+
+      - name: Install and bundle DLLs
+        shell: pwsh
+        run: |
+          cmake --install build --prefix dist
+          if (Test-Path "build/vcpkg_installed/x64-windows/bin") {
+            Copy-Item "build/vcpkg_installed/x64-windows/bin/*.dll" -Destination "dist/" -Force
+          }
+
+      - name: Upload KeePassXC Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KeePassXC-Windows-x64
+          path: dist/
+          retention-days: 14

@@ -117,7 +117,7 @@ int EntryModel::columnCount(const QModelIndex& parent) const
         return 0;
     }
 
-    return 17;
+    return 18;
 }
 
 QVariant EntryModel::data(const QModelIndex& index, int role) const
@@ -239,6 +239,9 @@ QVariant EntryModel::data(const QModelIndex& index, int role) const
                 result = "▍";
                 return result;
             }
+            break;
+        case Tags:
+            return entry->tagList().join(", ");
         }
     } else if (role == Qt::UserRole) { // Qt::UserRole is used as sort role, see EntryView::EntryView()
         switch (index.column()) {
@@ -396,6 +399,8 @@ QVariant EntryModel::headerData(int section, Qt::Orientation orientation, int ro
             return tr("Attachments");
         case Size:
             return tr("Size");
+        case Tags:
+            return tr("Tags");
         }
 
     } else if (role == Qt::DecorationRole) {
@@ -441,6 +446,8 @@ QVariant EntryModel::headerData(int section, Qt::Orientation orientation, int ro
             return tr("Has TOTP");
         case Color:
             return tr("Background Color");
+        case Tags:
+            return tr("Entry tags");
         }
     }
 

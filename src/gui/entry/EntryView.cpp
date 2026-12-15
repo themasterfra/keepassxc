@@ -487,6 +487,7 @@ void EntryView::resetViewToDefaults()
     header()->hideSection(EntryModel::PasswordStrength);
     header()->hideSection(EntryModel::Color);
     header()->hideSection(EntryModel::ParentGroupPath);
+    header()->hideSection(EntryModel::Tags);
     onHeaderChanged();
 
     // Reset column order to logical indices
