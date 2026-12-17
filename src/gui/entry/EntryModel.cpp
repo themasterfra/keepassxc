@@ -232,7 +232,7 @@ QVariant EntryModel::data(const QModelIndex& index, int role) const
 
             return result;
         }
-        case Color:
+        case Color: {
             QColor backgroundColor;
             backgroundColor.setNamedColor(entry->backgroundColor());
             if (backgroundColor.isValid()) {
@@ -240,6 +240,7 @@ QVariant EntryModel::data(const QModelIndex& index, int role) const
                 return result;
             }
             break;
+        }
         case Tags:
             return entry->tagList().join(", ");
         }
